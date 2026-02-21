@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from src.app.database import init_db
+from src.app.routes import router
 
 
 @asynccontextmanager
@@ -16,6 +17,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Bookmark API", lifespan=lifespan)
+app.include_router(router)
 
 
 @app.get("/health")
