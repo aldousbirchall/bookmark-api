@@ -1,0 +1,51 @@
+project: bookmark-api
+date: 2026-02-21
+outcome: success
+factory_version: 0.2.0
+
+specifications:
+  requirements_count: 11
+  requirements_ambiguous: []
+  technology_chosen: {language: python3.9, framework: fastapi, test_framework: pytest, build_tool: make}
+  spec_iterations: 1
+
+implementation:
+  tasks_total: 6
+  tasks_completed: 6
+  verify_iterations: 1
+  test_side_fixes: 1
+  failure_modes:
+    - mode: Pydantic AnyHttpUrl normalises URLs by appending trailing slash
+      requirement: null
+      resolution: Changed schema to use str field with TypeAdapter(AnyHttpUrl) validator
+      category: implementation
+    - mode: Holdout conftest used SQLAlchemy URL format (sqlite:///) but app expects plain file path
+      requirement: null
+      resolution: Changed conftest to use str(db_path) instead of f"sqlite:///{db_path}"
+      category: test_harness
+
+testing:
+  holdout_tests_generated: 88
+  tests_passed_first_run: 0  # all errored due to DATABASE_URL format
+  tests_passed_final: 88
+  coverage_gaps: []
+  property_based_tests: 5
+  test_harness_bugs: 1
+
+review:
+  critical_issues: 0
+  major_issues: 3
+  minor_issues: 6
+  categories: [concurrency, resource-management, code-duplication, test-quality]
+  verdict: ACCEPT WITH ISSUES
+
+lessons:
+  - what: Pydantic AnyHttpUrl normalises URLs (appends trailing slash)
+    why: AnyHttpUrl is a URL type, not a string type. str() conversion produces normalised form.
+    action: Add pattern to knowledge base. Spec agent should note that URL validation must preserve original input.
+  - what: Test agent assumed SQLAlchemy-style DATABASE_URL format
+    why: DATABASE_URL convention varies. SQLAlchemy uses sqlite:/// prefix, stdlib sqlite3 uses plain paths.
+    action: Add pattern about DATABASE_URL conventions. Test agent should not assume URL format for env vars without design spec guidance.
+  - what: First API project completed successfully on first verify iteration
+    why: FastAPI + SQLite is a well-understood stack. The design spec was precise about interface contracts.
+    action: No change needed. Precise interface contracts in design specs correlate with first-pass verification success.
