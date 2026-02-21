@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from fastapi.testclient import TestClient
+
+from src.app.main import app
+
 
 class TestCreateBookmark:
     def test_create_returns_201(self, client):
@@ -204,3 +208,26 @@ class TestResponseStructure:
         created_at = resp.json()["created_at"]
         # Should parse without error
         datetime.fromisoformat(created_at)
+
+
+class TestPersistence:
+    def test_bookmark_persists_across_clients(self, db_path):
+        """A bookmark created with one TestClient is retrievable from a second."""
+        # First client: create a bookmark
+        with TestClient(app) as client1:
+            resp = client1.post("/bookmarks", json={
+                "url": "https://persist.com",
+                "title": "Persistent",
+                "tags": ["durable"],
+            })
+            assert resp.status_code == 201
+            bookmark_id = resp.json()["id"]
+
+        # Second client: retrieve the same bookmark from the same DB
+        with TestClient(app) as client2:
+            resp = client2.get(f"/bookmarks/{bookmark_id}")
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["title"] == "Persistent"
+            assert data["tags"] == ["durable"]
+            assert "persist.com" in data["url"]
