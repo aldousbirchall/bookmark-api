@@ -13,7 +13,7 @@ router = APIRouter()
 @router.post("/bookmarks", response_model=BookmarkResponse, status_code=201)
 def create_bookmark(body: BookmarkCreate):
     result = database.create_bookmark(
-        url=str(body.url), title=body.title, tags=body.tags
+        url=body.url, title=body.title, tags=body.tags
     )
     return result
 
@@ -35,7 +35,7 @@ def get_bookmark(bookmark_id: int):
 def update_bookmark(bookmark_id: int, body: BookmarkUpdate):
     result = database.update_bookmark(
         bookmark_id=bookmark_id,
-        url=str(body.url),
+        url=body.url,
         title=body.title,
         tags=body.tags,
     )
